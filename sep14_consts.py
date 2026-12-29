@@ -26,9 +26,7 @@ SEP_REST_RESP_SUCCESS = 200
 SEP_REST_RESP_BAD_REQUEST = 400
 SEP_REST_RESP_BAD_REQUEST_MSG = "Parameters are invalid"
 SEP_REST_RESP_UNAUTHORIZED = 401
-SEP_REST_RESP_UNAUTHORIZED_MSG = (
-    "The user that is currently logged on has insufficient rights to execute the web method, or the user is unauthorized."
-)
+SEP_REST_RESP_UNAUTHORIZED_MSG = "The user that is currently logged on has insufficient rights to execute the web method, or the user is unauthorized."
 SEP_REST_RESP_FORBIDDEN = 403
 SEP_REST_RESP_FORBIDDEN_MSG = "Forbidden."
 SEP_REST_RESP_NOT_FOUND = 404
@@ -36,7 +34,9 @@ SEP_REST_RESP_NOT_FOUND_MSG = "The requested resource was not found."
 SEP_REST_RESP_GONE = 410
 SEP_REST_RESP_GONE_MSG = "Gone."
 SEP_REST_RESP_ERR_IN_PROCESSING = 500
-SEP_REST_RESP_ERR_IN_PROCESSING_MSG = "The web service encountered an error while processing the web request."
+SEP_REST_RESP_ERR_IN_PROCESSING_MSG = (
+    "The web service encountered an error while processing the web request."
+)
 SEP_CONNECTION_TEST_MSG = "Querying endpoint to verify the credentials provided"
 SEP_TEST_CONNECTIVITY_FAILED = "Connectivity test failed"
 SEP_TEST_CONNECTIVITY_PASS = "Connectivity test succeeded"
@@ -108,7 +108,9 @@ SEP_UNQUARANTINE_NOT_OWNED = (
 
 # error message constants
 SEP_ERR_CODE_MSG = "Error code unavailable"
-SEP_ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+SEP_ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 SEP_PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 
 # integer validation constants

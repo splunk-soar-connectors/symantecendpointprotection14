@@ -35,26 +35,46 @@ def _get_ctx_result(result, provides):
 
     if provides == "list domains":
         for item in data:
-            item["createdTime"] = "{}{}".format(time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["createdTime"] / 1000)), const_utc)
+            item["createdTime"] = "{}{}".format(
+                time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["createdTime"] / 1000)),
+                const_utc,
+            )
 
     if provides == "list groups":
         for item in data:
-            item["created"] = "{}{}".format(time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["created"] / 1000)), const_utc)
-            item["lastModified"] = "{}{}".format(time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["lastModified"] / 1000)), const_utc)
-            item["policyDate"] = "{}{}".format(time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["policyDate"] / 1000)), const_utc)
+            item["created"] = "{}{}".format(
+                time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["created"] / 1000)),
+                const_utc,
+            )
+            item["lastModified"] = "{}{}".format(
+                time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["lastModified"] / 1000)),
+                const_utc,
+            )
+            item["policyDate"] = "{}{}".format(
+                time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["policyDate"] / 1000)),
+                const_utc,
+            )
 
     if provides == "get status":
         for item in data:
             if item["beginTime"]:
                 item["beginTime"] = "{}{}".format(
-                    time.strftime("%B %d, %Y %I:%M %p", time.localtime(time.mktime(time.strptime(item["beginTime"], "%Y-%m-%dT%H:%M:%SZ")))),
+                    time.strftime(
+                        "%B %d, %Y %I:%M %p",
+                        time.localtime(
+                            time.mktime(time.strptime(item["beginTime"], "%Y-%m-%dT%H:%M:%SZ"))
+                        ),
+                    ),
                     const_utc,
                 )
 
             if item["lastUpdateTime"]:
                 item["lastUpdateTime"] = "{}{}".format(
                     time.strftime(
-                        "%B %d, %Y %I:%M %p", time.localtime(time.mktime(time.strptime(item["lastUpdateTime"], "%Y-%m-%dT%H:%M:%SZ")))
+                        "%B %d, %Y %I:%M %p",
+                        time.localtime(
+                            time.mktime(time.strptime(item["lastUpdateTime"], "%Y-%m-%dT%H:%M:%SZ"))
+                        ),
                     ),
                     const_utc,
                 )
@@ -62,7 +82,12 @@ def _get_ctx_result(result, provides):
     online_status = {0: "Offline", 1: "Online"}
     reboot_required = {0: "No", 1: "Yes"}
     on_off_status = {0: "Disabled", 1: "Enabled", 2: "Not Installed", 127: "Not reporting status"}
-    ap_on_off_status = {0: "Disabled - Advanced Protection", 1: "Enabled - Advanced Protection", 2: "Not Installed", 4: "Not reporting status"}
+    ap_on_off_status = {
+        0: "Disabled - Advanced Protection",
+        1: "Enabled - Advanced Protection",
+        2: "Not Installed",
+        4: "Not reporting status",
+    }
 
     if provides in ["list endpoints", "get system info"]:
         for item in data:
@@ -79,13 +104,19 @@ def _get_ctx_result(result, provides):
 
                 if item["lastScanTime"]:
                     item["lastScanTime"] = "{}{}".format(
-                        time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["lastScanTime"] / 1000)), const_utc
+                        time.strftime(
+                            "%B %d, %Y %I:%M %p", time.localtime(item["lastScanTime"] / 1000)
+                        ),
+                        const_utc,
                     )
                 else:
                     item["lastScanTime"] = "Not Scanned"
                 if item["lastUpdateTime"]:
                     item["lastUpdateTime"] = "{}{}".format(
-                        time.strftime("%B %d, %Y %I:%M %p", time.localtime(item["lastUpdateTime"] / 1000)), const_utc
+                        time.strftime(
+                            "%B %d, %Y %I:%M %p", time.localtime(item["lastUpdateTime"] / 1000)
+                        ),
+                        const_utc,
                     )
                 if item["ipAddresses"]:
                     item["ipAddresses"] = (item["ipAddresses"]).split(",")

@@ -34,9 +34,21 @@ from phantom.base_connector import BaseConnector
 import sep14_consts as consts
 
 
-COMMAND_STATE_DESC = {"0": "INITIAL", "1": "RECEIVED", "2": "IN_PROGRESS", "3": "COMPLETED", "4": "REJECTED", "5": "CANCELED", "6": "ERROR"}
+COMMAND_STATE_DESC = {
+    "0": "INITIAL",
+    "1": "RECEIVED",
+    "2": "IN_PROGRESS",
+    "3": "COMPLETED",
+    "4": "REJECTED",
+    "5": "CANCELED",
+    "6": "ERROR",
+}
 
-COMMAND_SUB_STATE_DESC = {"-1": "Unknown", "0": "Success", "1": "Client did not execute the command"}
+COMMAND_SUB_STATE_DESC = {
+    "-1": "Unknown",
+    "0": "Success",
+    "1": "Client did not execute the command",
+}
 
 # Dictionary that maps each error code with its corresponding message
 ERROR_RESPONSE_DICT = {
@@ -145,19 +157,29 @@ class Sep14Connector(BaseConnector):
     def _validate_integer(self, action_result, parameter, key, allow_zero=False):
         try:
             if not float(parameter).is_integer():
-                return action_result.set_status(phantom.APP_ERROR, consts.SEP_INT_ERR_MSG.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, consts.SEP_INT_ERR_MSG.format(key=key)
+                ), None
 
             parameter = int(parameter)
         except:
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_INT_ERR_MSG.format(key=key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEP_INT_ERR_MSG.format(key=key)
+            ), None
 
         if parameter < 0:
             return (
-                action_result.set_status(phantom.APP_ERROR, f'Please provide a valid non-negative integer value in the "{key}" parameter'),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f'Please provide a valid non-negative integer value in the "{key}" parameter',
+                ),
                 None,
             )
         if not allow_zero and parameter == 0:
-            return action_result.set_status(phantom.APP_ERROR, f"Please provide a positive integer value in the '{key}' parameter"), None
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Please provide a positive integer value in the '{key}' parameter",
+            ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -168,7 +190,10 @@ class Sep14Connector(BaseConnector):
         :return: status phantom.APP_SUCCESS/phantom.APP_ERROR (along with appropriate message)
         """
 
-        authorization = {"username": requests.compat.quote(self._username), "password": requests.compat.quote(self._password)}
+        authorization = {
+            "username": requests.compat.quote(self._username),
+            "password": requests.compat.quote(self._password),
+        }
         response_status, response = self._make_rest_call(
             consts.SEP_TEST_CONNECTIVITY_ENDPOINT,
             action_result,
@@ -200,7 +225,14 @@ class Sep14Connector(BaseConnector):
         return phantom.APP_SUCCESS
 
     def _make_rest_call_abstract(
-        self, endpoint, action_result, headers=None, data=None, params=None, method="get", timeout=consts.SEP_DEFAULT_TIMEOUT
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        data=None,
+        params=None,
+        method="get",
+        timeout=consts.SEP_DEFAULT_TIMEOUT,
     ):
         """This method generates a new token if it is not available or if the existing token has expired
         and makes the call using _make_rest_call method.
@@ -233,7 +265,13 @@ class Sep14Connector(BaseConnector):
 
         # Make call
         rest_ret_code, response_data = self._make_rest_call(
-            endpoint, intermediate_action_result, headers=headers, params=params, data=data, method=method, timeout=timeout
+            endpoint,
+            intermediate_action_result,
+            headers=headers,
+            params=params,
+            data=data,
+            method=method,
+            timeout=timeout,
         )
 
         # Regenerating a new token if expired
@@ -246,7 +284,13 @@ class Sep14Connector(BaseConnector):
             headers["Authorization"] = f"Bearer {self._token}"
 
             rest_ret_code, response_data = self._make_rest_call(
-                endpoint, intermediate_action_result, headers=headers, params=params, data=data, method=method, timeout=timeout
+                endpoint,
+                intermediate_action_result,
+                headers=headers,
+                params=params,
+                data=data,
+                method=method,
+                timeout=timeout,
             )
 
         # Assigning intermediate action_result to action_result, since no further invocation required
@@ -286,12 +330,16 @@ class Sep14Connector(BaseConnector):
         except AttributeError:
             self.debug_print(consts.SEP_ERR_API_UNSUPPORTED_METHOD.format(method=method))
             # set the action_result status to error, the handler function will most probably return as is
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_ERR_API_UNSUPPORTED_METHOD.format(method=method)), response_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEP_ERR_API_UNSUPPORTED_METHOD.format(method=method)
+            ), response_data
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             self.debug_print(consts.SEP_EXCEPTION_OCCURRED, err)
             # set the action_result status to error, the handler function will most probably return as is
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_EXCEPTION_OCCURRED, err), response_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEP_EXCEPTION_OCCURRED, err
+            ), response_data
 
         if headers:
             if not headers.get("Content-Type"):
@@ -324,7 +372,9 @@ class Sep14Connector(BaseConnector):
             err = self._get_error_message_from_exception(e)
             self.debug_print(consts.SEP_ERR_SERVER_CONNECTION, err)
             # set the action_result status to error, the handler function will most probably return as is
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_ERR_SERVER_CONNECTION, err), response_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEP_ERR_SERVER_CONNECTION, err
+            ), response_data
 
         # Try parsing the json
         try:
@@ -347,12 +397,22 @@ class Sep14Connector(BaseConnector):
 
             # overriding message if available in response
             if isinstance(response_data, dict):
-                message = response_data.get("error_description", response_data.get("errorMessage", response_data.get("message", message)))
+                message = response_data.get(
+                    "error_description",
+                    response_data.get("errorMessage", response_data.get("message", message)),
+                )
 
-            self.debug_print(consts.SEP_ERR_FROM_SERVER.format(status=response.status_code, detail=message))
+            self.debug_print(
+                consts.SEP_ERR_FROM_SERVER.format(status=response.status_code, detail=message)
+            )
             # set the action_result status to error, the handler function will most probably return as is
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.SEP_ERR_FROM_SERVER, status=response.status_code, detail=message),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.SEP_ERR_FROM_SERVER,
+                    status=response.status_code,
+                    detail=message,
+                ),
                 response_data,
             )
 
@@ -365,14 +425,24 @@ class Sep14Connector(BaseConnector):
 
         # overriding message if available in response
         if isinstance(response_data, dict):
-            message = response_data.get("error_description", response_data.get("errorMessage", response_data.get("message", message)))
+            message = response_data.get(
+                "error_description",
+                response_data.get("errorMessage", response_data.get("message", message)),
+            )
 
         # If response code is unknown
-        self.debug_print(consts.SEP_ERR_FROM_SERVER.format(status=response.status_code, detail=message))
+        self.debug_print(
+            consts.SEP_ERR_FROM_SERVER.format(status=response.status_code, detail=message)
+        )
         # All other response codes from REST call
         # Set the action_result status to error, the handler function will most probably return as is
         return (
-            action_result.set_status(phantom.APP_ERROR, consts.SEP_ERR_FROM_SERVER, status=response.status_code, detail=message),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                consts.SEP_ERR_FROM_SERVER,
+                status=response.status_code,
+                detail=message,
+            ),
             response_data,
         )
 
@@ -398,11 +468,17 @@ class Sep14Connector(BaseConnector):
 
         params["pageIndex"] = 1
         params["pageSize"] = 500
-        max_pages = ((limit + params["pageSize"] - 1) // params["pageSize"] + 1) if limit else consts.SEP_MAX_PAGES
+        max_pages = (
+            ((limit + params["pageSize"] - 1) // params["pageSize"] + 1)
+            if limit
+            else consts.SEP_MAX_PAGES
+        )
         pages_fetched = 0
 
         while not pagination_completed:
-            response_status, response_data = self._make_rest_call_abstract(url, action_result, params=params, method="get")
+            response_status, response_data = self._make_rest_call_abstract(
+                url, action_result, params=params, method="get"
+            )
 
             # Something went wrong while getting list of items
             if phantom.is_fail(response_status):
@@ -425,7 +501,9 @@ class Sep14Connector(BaseConnector):
                 action_result.set_status(phantom.APP_ERROR, consts.SEP_PAGINATION_NO_PROGRESS)
                 return None
             if not pagination_completed and pages_fetched >= max_pages:
-                action_result.set_status(phantom.APP_ERROR, consts.SEP_PAGINATION_LIMIT.format(pages=pages_fetched))
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.SEP_PAGINATION_LIMIT.format(pages=pages_fetched)
+                )
                 return None
 
         return items_list
@@ -440,7 +518,9 @@ class Sep14Connector(BaseConnector):
         endpoints_list = []
 
         # Getting list of all domains
-        response_status, domains_list = self._make_rest_call_abstract(consts.SEP_LIST_DOMAINS_ENDPOINT, action_result)
+        response_status, domains_list = self._make_rest_call_abstract(
+            consts.SEP_LIST_DOMAINS_ENDPOINT, action_result
+        )
 
         if phantom.is_fail(response_status):
             return action_result.get_status(), None
@@ -449,7 +529,9 @@ class Sep14Connector(BaseConnector):
             # Getting endpoint details for each domain
             params = {"domain": domain.get("id")}
 
-            endpoint_details = self._fetch_items_paginated(consts.SEP_LIST_COMPUTER_ENDPOINTS, action_result, params)
+            endpoint_details = self._fetch_items_paginated(
+                consts.SEP_LIST_COMPUTER_ENDPOINTS, action_result, params
+            )
 
             if endpoint_details is None:
                 return action_result.get_status(), None
@@ -486,7 +568,8 @@ class Sep14Connector(BaseConnector):
                     endpoint_hostname = data.rstrip(".").casefold()
                     requested_hostname = value.rstrip(".").casefold()
                     value_found = (
-                        endpoint_hostname == requested_hostname or endpoint_hostname.split(".", 1)[0] == requested_hostname.split(".", 1)[0]
+                        endpoint_hostname == requested_hostname
+                        or endpoint_hostname.split(".", 1)[0] == requested_hostname.split(".", 1)[0]
                     )
                 else:
                     value_found = data == value
@@ -506,7 +589,11 @@ class Sep14Connector(BaseConnector):
             if len(matching_endpoints) > 1:
                 details = []
                 for unique_id, endpoint in matching_endpoints.items():
-                    domain = endpoint.get("domain", {}).get("name") or endpoint.get("domainName") or "unknown domain"
+                    domain = (
+                        endpoint.get("domain", {}).get("name")
+                        or endpoint.get("domainName")
+                        or "unknown domain"
+                    )
                     details.append(f"{unique_id} ({domain})")
                 return (
                     action_result.set_status(
@@ -541,7 +628,9 @@ class Sep14Connector(BaseConnector):
         :return: domain id
         """
 
-        response_status, response_data = self._make_rest_call_abstract(consts.SEP_LIST_DOMAINS_ENDPOINT, action_result)
+        response_status, response_data = self._make_rest_call_abstract(
+            consts.SEP_LIST_DOMAINS_ENDPOINT, action_result
+        )
 
         if phantom.is_fail(response_status):
             self.debug_print("Error while getting domain details")
@@ -557,7 +646,9 @@ class Sep14Connector(BaseConnector):
         try:
             installation_id = self.get_product_installation_id()
         except Exception as e:
-            self.debug_print(consts.SEP_INSTALLATION_ID_ERR, self._get_error_message_from_exception(e))
+            self.debug_print(
+                consts.SEP_INSTALLATION_ID_ERR, self._get_error_message_from_exception(e)
+            )
             action_result.set_status(phantom.APP_ERROR, consts.SEP_INSTALLATION_ID_ERR)
             return None
 
@@ -578,18 +669,27 @@ class Sep14Connector(BaseConnector):
 
         # Executing REST API call to get already blocked hashes in file fingerprint list
         resp_status, file_details = self._make_rest_call_abstract(
-            consts.SEP_FINGERPRINTS_ENDPOINT, action_result, params={"name": fingerprint_filename}, method="get"
+            consts.SEP_FINGERPRINTS_ENDPOINT,
+            action_result,
+            params={"name": fingerprint_filename},
+            method="get",
         )
 
         # Something went wrong while getting details of fingerprint file
         if phantom.is_fail(resp_status):
             if not isinstance(file_details, dict):
-                self.debug_print(consts.SEP_BLOCK_HASH_GET_DETAILS_ERR.format(name=fingerprint_filename))
+                self.debug_print(
+                    consts.SEP_BLOCK_HASH_GET_DETAILS_ERR.format(name=fingerprint_filename)
+                )
                 return action_result.get_status(), None
 
             # If fingerprint file is not present, its not an error condition. It indicates that no files are blocked.
-            if str(file_details.get("errorCode")) != "410" and not str(file_details.get("errorMessage")).__contains__("do not exist"):
-                self.debug_print(consts.SEP_BLOCK_HASH_GET_DETAILS_ERR.format(name=fingerprint_filename))
+            if str(file_details.get("errorCode")) != "410" and not str(
+                file_details.get("errorMessage")
+            ).__contains__("do not exist"):
+                self.debug_print(
+                    consts.SEP_BLOCK_HASH_GET_DETAILS_ERR.format(name=fingerprint_filename)
+                )
                 return action_result.get_status(), None
 
         return phantom.APP_SUCCESS, file_details
@@ -616,7 +716,10 @@ class Sep14Connector(BaseConnector):
             if not phantom.is_md5(hash_value):
                 # Increment value if hash given in the list is invalid
                 hash_value_status["invalid_hashes"] = hash_value_status.get("invalid_hashes", 0) + 1
-                ar_curr_hash.set_status(phantom.APP_ERROR, consts.SEP_HASH_FAILED_VALIDATION.format(param=consts.SEP_PARAM_HASH))
+                ar_curr_hash.set_status(
+                    phantom.APP_ERROR,
+                    consts.SEP_HASH_FAILED_VALIDATION.format(param=consts.SEP_PARAM_HASH),
+                )
                 continue
 
             # If action is to block given hashes
@@ -624,26 +727,34 @@ class Sep14Connector(BaseConnector):
                 # If hash value is not present in fingerprint file
                 if hash_value.upper() not in blocked_hash_list:
                     # Increment value if hash given in the list needs to be added in the fingerprint
-                    hash_value_status["hashes_blocked"] = hash_value_status.get("hashes_blocked", 0) + 1
+                    hash_value_status["hashes_blocked"] = (
+                        hash_value_status.get("hashes_blocked", 0) + 1
+                    )
                     blocked_hash_list.append(hash_value)
                     ar_curr_hash.set_status(phantom.APP_SUCCESS, consts.SEP_HASH_ADDED_TO_FILE)
                 # If hash value is already present in fingerprint file
                 else:
                     # Increment value if hash given in the list is already blocked
-                    hash_value_status["hashes_already_blocked"] = hash_value_status.get("hashes_already_blocked", 0) + 1
+                    hash_value_status["hashes_already_blocked"] = (
+                        hash_value_status.get("hashes_already_blocked", 0) + 1
+                    )
                     ar_curr_hash.set_status(phantom.APP_SUCCESS, consts.SEP_HASH_ALREADY_PRESENT)
             # If action is to unblock given hashes
             else:
                 # If hash value is present in fingerprint file
                 if hash_value.upper() in blocked_hash_list:
                     # Increment value if hash given in the list needs to be removed from the fingerprint
-                    hash_value_status["hashes_unblocked"] = hash_value_status.get("hashes_unblocked", 0) + 1
+                    hash_value_status["hashes_unblocked"] = (
+                        hash_value_status.get("hashes_unblocked", 0) + 1
+                    )
                     blocked_hash_list.remove(hash_value.upper())
                     ar_curr_hash.set_status(phantom.APP_SUCCESS, consts.SEP_HASH_REMOVED_FROM_FILE)
                 # If hash value is already present in fingerprint file
                 else:
                     # Increment value if hash given in the list is already unblocked
-                    hash_value_status["hashes_already_unblocked"] = hash_value_status.get("hashes_already_unblocked", 0) + 1
+                    hash_value_status["hashes_already_unblocked"] = (
+                        hash_value_status.get("hashes_already_unblocked", 0) + 1
+                    )
                     ar_curr_hash.set_status(phantom.APP_SUCCESS, consts.SEP_HASH_NOT_PRESENT)
 
         return ar_hash_list, blocked_hash_list, hash_value_status
@@ -687,7 +798,9 @@ class Sep14Connector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary_data = action_result.update_summary({})
 
-        response_status, response_data = self._make_rest_call_abstract(consts.SEP_LIST_DOMAINS_ENDPOINT, action_result)
+        response_status, response_data = self._make_rest_call_abstract(
+            consts.SEP_LIST_DOMAINS_ENDPOINT, action_result
+        )
 
         if phantom.is_fail(response_status):
             return action_result.get_status()
@@ -736,14 +849,18 @@ class Sep14Connector(BaseConnector):
         command_id = param["id"]
 
         status_data = self._fetch_items_paginated(
-            f"{consts.SEP_GET_STATUS_ENDPOINT}/{requests.compat.quote(command_id, safe='')}", action_result
+            f"{consts.SEP_GET_STATUS_ENDPOINT}/{requests.compat.quote(command_id, safe='')}",
+            action_result,
         )
         if status_data is None:
             return action_result.get_status()
 
         for response_data in status_data:
             endpoint_status_details.append(
-                "{}- {}".format(response_data.get("computerName"), COMMAND_STATE_DESC.get(str(response_data.get("stateId")), "NA"))
+                "{}- {}".format(
+                    response_data.get("computerName"),
+                    COMMAND_STATE_DESC.get(str(response_data.get("stateId")), "NA"),
+                )
             )
 
             self.send_progress(
@@ -780,9 +897,16 @@ class Sep14Connector(BaseConnector):
 
         # If none of the parameters are specified
         if not computer_id and not ip_hostname:
-            self.debug_print(consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME))
+            self.debug_print(
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                )
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME)
+                phantom.APP_ERROR,
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                ),
             )
         # If computer_id is specified, then ip_hostname parameter will be ignored
         elif computer_id:
@@ -799,7 +923,9 @@ class Sep14Connector(BaseConnector):
                     search_key_field.append("computerName")
                 else:
                     self.debug_print(consts.SEP_IP_HOSTNAME_VALIDATION_ERR)
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR
+                    )
 
         # Optional parameter
         timeout = param.get(consts.SEP_PARAM_TIMEOUT, 30)
@@ -812,7 +938,9 @@ class Sep14Connector(BaseConnector):
         if not computer_ids_list:
             # To check for given parameter computer id, IP/ Hostname
             # if not computer_id:
-            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(action_result, value_to_search, search_key_field)
+            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(
+                action_result, value_to_search, search_key_field
+            )
 
             # Something went wrong while getting computer ID based on given IP or hostname
             if phantom.is_fail(get_endpoint_status):
@@ -848,7 +976,9 @@ class Sep14Connector(BaseConnector):
             pass
 
         # Poll for command status
-        command_status, state_id_status = self._get_command_status_by_id(action_result, summary_data.get("command_id"), timeout)
+        command_status, state_id_status = self._get_command_status_by_id(
+            action_result, summary_data.get("command_id"), timeout
+        )
         # Something went wrong
         if phantom.is_fail(command_status):
             return action_result.get_status()
@@ -894,7 +1024,9 @@ class Sep14Connector(BaseConnector):
         # If no corresponding domain is found for the given group ID
         if not domain_id:
             self.debug_print(consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND)
-            return action_result.set_status(phantom.APP_ERROR, consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND
+            )
 
         if not hash_values:
             self.debug_print(consts.SEP_INVALID_HASH)
@@ -905,7 +1037,9 @@ class Sep14Connector(BaseConnector):
             return action_result.get_status()
 
         # Getting fingerprint file information
-        resp_status, file_details = self._get_fingerprint_file_info(action_result, fingerprint_filename)
+        resp_status, file_details = self._get_fingerprint_file_info(
+            action_result, fingerprint_filename
+        )
 
         # Something went wrong while getting details of fingerprint file
         if phantom.is_fail(resp_status):
@@ -920,7 +1054,9 @@ class Sep14Connector(BaseConnector):
         # Calling a function that will check if given hash values are present in fingerprint or not.
         # This function will remove all hashes provided in hash_values and will return only remaining values that
         # that will be added to the fingerprint file and each hash's status
-        ar_hash_list, updated_block_hash_list, hash_value_status = self._update_blocked_hash_list(hash_values, blocked_hash_list)
+        ar_hash_list, updated_block_hash_list, hash_value_status = self._update_blocked_hash_list(
+            hash_values, blocked_hash_list
+        )
 
         ar_hash_list = [x.get_dict() for x in ar_hash_list]
 
@@ -946,7 +1082,10 @@ class Sep14Connector(BaseConnector):
 
             # Execute REST API to either delete or update the fingerprint file after unblocking hashes provided
             response_status, _response_data = self._make_rest_call_abstract(
-                f"{consts.SEP_FINGERPRINTS_ENDPOINT}/{command_id}", action_result, data=fingerprint_api_data, method=method
+                f"{consts.SEP_FINGERPRINTS_ENDPOINT}/{command_id}",
+                action_result,
+                data=fingerprint_api_data,
+                method=method,
             )
 
             # Something went wrong while updating fingerprint file
@@ -979,9 +1118,16 @@ class Sep14Connector(BaseConnector):
 
         # If none of the parameters are specified
         if not computer_id and not ip_hostname:
-            self.debug_print(consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME))
+            self.debug_print(
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                )
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME)
+                phantom.APP_ERROR,
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                ),
             )
         # If computer_id is specified, then ip_hostname parameter will be ignored
         elif computer_id:
@@ -999,7 +1145,9 @@ class Sep14Connector(BaseConnector):
                     search_key_field.append("computerName")
                 else:
                     self.debug_print(consts.SEP_IP_HOSTNAME_VALIDATION_ERR)
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR
+                    )
 
         # Optional parameter
         timeout = param.get(consts.SEP_PARAM_TIMEOUT, 30)
@@ -1012,7 +1160,9 @@ class Sep14Connector(BaseConnector):
         if not computer_ids_list:
             # To check for given parameter computer id, IP/ Hostname
             # if not computer_id:
-            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(action_result, value_to_search, search_key_field)
+            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(
+                action_result, value_to_search, search_key_field
+            )
 
             # Something went wrong while getting computer ID based on given IP or hostname
             if phantom.is_fail(get_endpoint_status):
@@ -1028,7 +1178,10 @@ class Sep14Connector(BaseConnector):
         quarantined_ids = set(self._state.get(consts.SEP_STATE_QUARANTINED_IDS, []))
         foreign_ids = sorted(set(computer_ids_list) - quarantined_ids)
         if foreign_ids and not force:
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_UNQUARANTINE_NOT_OWNED.format(ids=", ".join(foreign_ids)))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.SEP_UNQUARANTINE_NOT_OWNED.format(ids=", ".join(foreign_ids)),
+            )
 
         # Executing API to quarantine specified endpoint
         response_status, response_data = self._make_rest_call_abstract(
@@ -1053,7 +1206,9 @@ class Sep14Connector(BaseConnector):
             pass
 
         # Poll for command status
-        command_status, state_id_status = self._get_command_status_by_id(action_result, summary_data.get("command_id"), timeout)
+        command_status, state_id_status = self._get_command_status_by_id(
+            action_result, summary_data.get("command_id"), timeout
+        )
         # Something went wrong
         if phantom.is_fail(command_status):
             return action_result.get_status()
@@ -1091,7 +1246,9 @@ class Sep14Connector(BaseConnector):
         fingerprint_filename = self._get_fingerprint_filename(action_result, group_id)
         if not fingerprint_filename:
             return action_result.get_status()
-        fingerprint_file_desc = f"List of applications that are blocked in group having ID {group_id}"
+        fingerprint_file_desc = (
+            f"List of applications that are blocked in group having ID {group_id}"
+        )
 
         # Getting list of groups to get domain ID of the group ID provided
         status, group_list = self._get_groups(action_result)
@@ -1111,17 +1268,25 @@ class Sep14Connector(BaseConnector):
         # If group not found
         if not domain_id:
             self.debug_print(consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND)
-            return action_result.set_status(phantom.APP_ERROR, consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEL_BLACKLIST_GROUP_ID_NOT_FOUND
+            )
 
         # Dictionary containing fingerprint file details
-        api_data = {"name": str(fingerprint_filename), "domainId": str(domain_id), "hashType": "MD5"}
+        api_data = {
+            "name": str(fingerprint_filename),
+            "domainId": str(domain_id),
+            "hashType": "MD5",
+        }
 
         # If description is provided
         if fingerprint_file_desc:
             api_data["description"] = fingerprint_file_desc
 
         # Getting fingerprint file information
-        resp_status, file_details = self._get_fingerprint_file_info(action_result, fingerprint_filename)
+        resp_status, file_details = self._get_fingerprint_file_info(
+            action_result, fingerprint_filename
+        )
 
         # Something went wrong while getting details of fingerprint file
         if phantom.is_fail(resp_status):
@@ -1133,7 +1298,9 @@ class Sep14Connector(BaseConnector):
         fingerprint_num_blocked_hash_list = len(blocked_hash_list)
 
         # Calling a function that will check if given hash values are present in fingerprint or not
-        ar_hash_list, updated_blocked_hash_list, hash_value_status = self._update_blocked_hash_list(hash_values, blocked_hash_list)
+        ar_hash_list, updated_blocked_hash_list, hash_value_status = self._update_blocked_hash_list(
+            hash_values, blocked_hash_list
+        )
 
         ar_hash_list = [x.get_dict() for x in ar_hash_list]
 
@@ -1143,7 +1310,9 @@ class Sep14Connector(BaseConnector):
             # If fingerprint file is already present
             if file_details.get("id"):
                 fingerprint_file_id = file_details.get("id")
-                fingerprint_endpoint_url = consts.SEP_FINGERPRINT_ENDPOINT.format(fingerprint_id=fingerprint_file_id)
+                fingerprint_endpoint_url = consts.SEP_FINGERPRINT_ENDPOINT.format(
+                    fingerprint_id=fingerprint_file_id
+                )
 
             api_data["data"] = updated_blocked_hash_list
 
@@ -1160,7 +1329,9 @@ class Sep14Connector(BaseConnector):
                 # If fingerprint file ID is not found in the response
                 if isinstance(file_resp_data, dict) and not file_resp_data.get("id"):
                     self.debug_print(consts.SEP_BLOCK_HASH_GET_ID_ERR)
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_BLOCK_HASH_GET_ID_ERR)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_BLOCK_HASH_GET_ID_ERR
+                    )
 
                 # Getting file ID of fingerprint list
                 fingerprint_file_id = file_resp_data.get("id")
@@ -1169,7 +1340,11 @@ class Sep14Connector(BaseConnector):
             # Always attach the fingerprint file, including retries where its hashes
             # were already written but an earlier attachment request failed.
             resp_status, _blacklist_file_resp_data = self._make_rest_call_abstract(
-                consts.SEP_BLOCK_FILE_ENDPOINT.format(group_id=group_id, fingerprint_id=fingerprint_file_id), action_result, method="put"
+                consts.SEP_BLOCK_FILE_ENDPOINT.format(
+                    group_id=group_id, fingerprint_id=fingerprint_file_id
+                ),
+                action_result,
+                method="put",
             )
 
             if phantom.is_fail(resp_status):
@@ -1239,7 +1414,9 @@ class Sep14Connector(BaseConnector):
 
         params = {"domain": domain_id, "limit": limit}
 
-        endpoint_data = self._fetch_items_paginated(consts.SEP_LIST_COMPUTER_ENDPOINTS, action_result, params)
+        endpoint_data = self._fetch_items_paginated(
+            consts.SEP_LIST_COMPUTER_ENDPOINTS, action_result, params
+        )
         if endpoint_data is None:
             return action_result.get_status()
 
@@ -1314,7 +1491,10 @@ class Sep14Connector(BaseConnector):
 
         if not final_content:
             return (
-                action_result.set_status(phantom.APP_ERROR, f"Error while fetching the status of command id: {command_id}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error while fetching the status of command id: {command_id}",
+                ),
                 None,
             )
 
@@ -1322,10 +1502,14 @@ class Sep14Connector(BaseConnector):
             if content.get("resultInXML"):
                 result_xml = content.get("resultInXML")
                 if len(result_xml.encode("utf-8")) > consts.SEP_MAX_RESULT_XML_BYTES:
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_RESULT_XML_TOO_LARGE), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_RESULT_XML_TOO_LARGE
+                    ), None
                 upper_xml = result_xml.upper()
                 if "<!DOCTYPE" in upper_xml or "<!ENTITY" in upper_xml:
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_RESULT_XML_DTD_REJECTED), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_RESULT_XML_DTD_REJECTED
+                    ), None
                 content.update(xmltodict.parse(result_xml))
                 content.pop("resultInXML")
             action_result.add_data(content)
@@ -1333,12 +1517,19 @@ class Sep14Connector(BaseConnector):
         failed_states = [state for state in state_ids if state in failure_state_ids]
         pending_states = [state for state in state_ids if state not in completion_state_ids]
         if failed_states:
-            state_status = ", ".join(dict.fromkeys(COMMAND_STATE_DESC.get(str(state), "NA") for state in failed_states))
-            return action_result.set_status(phantom.APP_ERROR, f"Command {command_id} ended in state: {state_status}"), state_status
-        if pending_states:
-            state_status = ", ".join(dict.fromkeys(COMMAND_STATE_DESC.get(str(state), "NA") for state in pending_states))
+            state_status = ", ".join(
+                dict.fromkeys(COMMAND_STATE_DESC.get(str(state), "NA") for state in failed_states)
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, f"Timed out waiting for command {command_id}; state: {state_status}"
+                phantom.APP_ERROR, f"Command {command_id} ended in state: {state_status}"
+            ), state_status
+        if pending_states:
+            state_status = ", ".join(
+                dict.fromkeys(COMMAND_STATE_DESC.get(str(state), "NA") for state in pending_states)
+            )
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Timed out waiting for command {command_id}; state: {state_status}",
             ), state_status
 
         return action_result.set_status(phantom.APP_SUCCESS), COMMAND_STATE_DESC["3"]
@@ -1366,9 +1557,16 @@ class Sep14Connector(BaseConnector):
 
         # If none of the parameters are specified
         if not computer_id and not ip_hostname:
-            self.debug_print(consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME))
+            self.debug_print(
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                )
+            )
             return action_result.set_status(
-                phantom.APP_ERROR, consts.SEP_PARAM_NOT_SPECIFIED.format(consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME)
+                phantom.APP_ERROR,
+                consts.SEP_PARAM_NOT_SPECIFIED.format(
+                    consts.SEP_PARAM_COMPUTER_ID, consts.SEP_PARAM_IP_HOSTNAME
+                ),
             )
 
         # If computer_id is specified, then ip_hostname parameter will be ignored
@@ -1385,7 +1583,9 @@ class Sep14Connector(BaseConnector):
                 elif phantom.is_hostname(item):
                     search_key_field.append("computerName")
                 else:
-                    return action_result.set_status(phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, consts.SEP_IP_HOSTNAME_VALIDATION_ERR
+                    )
 
             value_to_search = ip_hostname
 
@@ -1400,7 +1600,9 @@ class Sep14Connector(BaseConnector):
         if not computer_ids_list:
             # To check for given parameter computer id, IP/ Hostname
             # if not computer_id:
-            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(action_result, value_to_search, search_key_field)
+            get_endpoint_status, computer_ids_list = self._get_endpoint_id_from_ip_hostname(
+                action_result, value_to_search, search_key_field
+            )
 
             # Something went wrong while getting computer ID based on given IP or hostname
             if phantom.is_fail(get_endpoint_status):
@@ -1421,7 +1623,9 @@ class Sep14Connector(BaseConnector):
             consts.SEP_SCAN_ENDPOINT.format(computer_id=computer_id),
             action_result,
             headers={"Content-Type": "application/xml"},
-            data=consts.SEP_SCAN_ENDPOINT_PAYLOAD.format(scan_type=scan_type, scan_description=scan_description, curr_time=curr_time),
+            data=consts.SEP_SCAN_ENDPOINT_PAYLOAD.format(
+                scan_type=scan_type, scan_description=scan_description, curr_time=curr_time
+            ),
             method="post",
         )
 
@@ -1437,7 +1641,9 @@ class Sep14Connector(BaseConnector):
             pass
 
         # Poll for command status
-        command_status, state_id_status = self._get_command_status_by_id(action_result, summary_data.get("command_id"), timeout)
+        command_status, state_id_status = self._get_command_status_by_id(
+            action_result, summary_data.get("command_id"), timeout
+        )
         # Something went wrong
         if phantom.is_fail(command_status):
             return action_result.get_status()
@@ -1470,7 +1676,9 @@ class Sep14Connector(BaseConnector):
         # If none of the parameters are specified
         if not computer_id and not group_id:
             self.debug_print(consts.SEP_PARAM_NOT_SPECIFIED.format("computer_id", "group_id"))
-            return action_result.set_status(phantom.APP_ERROR, consts.SEP_PARAM_NOT_SPECIFIED.format("computer_id", "group_id"))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.SEP_PARAM_NOT_SPECIFIED.format("computer_id", "group_id")
+            )
 
         if computer_id:
             computer_ids_list = [x.strip() for x in computer_id.split(",")]
@@ -1491,7 +1699,10 @@ class Sep14Connector(BaseConnector):
 
         # Executing scan API on computer
         status, scan_resp = self._make_rest_call_abstract(
-            consts.SEP_FULLSCAN_ENDPOINT.format(scan_type=scan_type), action_result, params=params, method="post"
+            consts.SEP_FULLSCAN_ENDPOINT.format(scan_type=scan_type),
+            action_result,
+            params=params,
+            method="post",
         )
         self.debug_print(consts.SEP_FULLSCAN_ENDPOINT.format(scan_type=scan_type))
 
@@ -1643,7 +1854,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1675,7 +1888,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=consts.SEP_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=consts.SEP_DEFAULT_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platfrom. Error: " + str(e))
