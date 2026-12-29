@@ -33,7 +33,6 @@ from phantom.base_connector import BaseConnector
 # Local imports
 import sep14_consts as consts
 
-
 COMMAND_STATE_DESC = {
     "0": "INITIAL",
     "1": "RECEIVED",
