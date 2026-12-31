@@ -1046,7 +1046,7 @@ class Sep14Connector(BaseConnector):
 
         # Getting list of all hashes that are present in fingerprint file
         blocked_hash_list = [hash_value.upper() for hash_value in file_details.get("data", [])]
-        fingerprint_file_id = file_details.get("id")
+        _fingerprint_file_id = file_details.get("id")
         # Total number of already blocked hash list
         fingerprint_num_blocked_hash_list = len(blocked_hash_list)
 
