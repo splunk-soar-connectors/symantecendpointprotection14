@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Symantec <br>
 Product Name: Symantec Endpoint Protection 14 <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 Integrate with Symantec Endpoint Protection 14 to execute investigative, containment, and corrective actions
 
