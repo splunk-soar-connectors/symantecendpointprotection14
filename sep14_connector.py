@@ -138,7 +138,7 @@ class Sep14Connector(BaseConnector):
             else:
                 error_code = consts.SEP_ERR_CODE_MSG
                 error_msg = consts.SEP_ERR_MSG_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.SEP_ERR_CODE_MSG
             error_msg = consts.SEP_ERR_MSG_UNAVAILABLE
 
@@ -147,7 +147,7 @@ class Sep14Connector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print("Error occurred while parsing error message")
             error_text = consts.SEP_PARSE_ERR_MSG
 
@@ -161,7 +161,7 @@ class Sep14Connector(BaseConnector):
                 ), None
 
             parameter = int(parameter)
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, consts.SEP_INT_ERR_MSG.format(key=key)
             ), None
@@ -776,7 +776,7 @@ class Sep14Connector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines).strip()
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"{error_text}\n"
